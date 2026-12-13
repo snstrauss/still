@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.Duration;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 public class RemindersTest {
     static class Phone implements Delivery {
@@ -15,6 +16,10 @@ public class RemindersTest {
             this.visible = reminder;
             this.timeout = timeout;
             return true;
+        }
+
+        public void clear(UUID id) {
+            if (visible != null && visible.id().equals(id)) visible = null;
         }
 
         public void schedule(Instant time) { alarm = time; }

@@ -31,6 +31,10 @@ screen visibility through the Reminders notification channel and device modes.
   and let it go idle. Check delivery, sound and lock screen presentation.
   Force stop in Android settings cancels alarms and is a separate case.
 - Leave a notification untouched for five minutes and check that it disappears.
+- Tap a reminder. Check that its prompt appears immediately, then both
+  choices appear together after about three seconds. Try Back or Close
+  before answering. Reopen it and check that either choice clears the
+  notification.
 
 These are device checks. Passing the local JVM tests and APK verification
 does not establish delivery behavior under Android power management.
