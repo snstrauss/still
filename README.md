@@ -41,6 +41,13 @@ choose **Enter my own activity**, or leave the activity unspecified. The last
 two options also work with an empty menu. To keep a new activity for future
 suggestions, check **Save to dopamine menu** and pick a course.
 
+## Edit prompts
+
+Tap **Edit prompts** and select a prompt or **Add prompt**. Keep the text
+short for the banner. **Choose image** uses the system photo picker. Saving
+keeps a private copy up to 960 pixels on the longest side for offline use.
+Changing a photo leaves earlier reminders and their images in local history.
+
 ## Check on the Pixel
 
 Open still and turn on Reminders. Allow notifications and grant **Alarms &
@@ -54,7 +61,12 @@ screen visibility through the Reminders notification channel and device modes.
   the window starts. Restart and unlock ten minutes into the window.
   Check that the missed reminder stays skipped and the next one arrives
   without opening still.
-- With the phone unlocked, check the banner text and sound.
+- Edit the starting text and check the unlocked banner and sound. Add a
+  second prompt with a portrait photo. Check that the prompts alternate,
+  that the compact notification shows a thumbnail when space allows, and
+  that expanding it shows the whole photo below the text. Edit the prompt
+  again before tapping the notification and check that the original text
+  and image still open together.
 - Disconnect from the network, swipe still out of Recents, lock the phone
   and let it go idle. Check delivery, sound and lock screen presentation.
   Force stop in Android settings cancels alarms and is a separate case.

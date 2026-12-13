@@ -15,12 +15,14 @@ public class Reminders {
     private static final Duration MIN_SPACING = Duration.ofMinutes(15);
     private final Path settings;
     private final History history;
+    private final Prompts prompts;
     private final Clock clock;
     private final Delivery delivery;
 
     public Reminders(Path files, Clock clock, Delivery delivery) {
         settings = files.resolve("settings.properties");
         history = new History(files);
+        prompts = new Prompts(files);
         this.clock = clock;
         this.delivery = delivery;
     }
@@ -45,7 +47,7 @@ public class Reminders {
     }
 
     public String prompt() {
-        return "Do I still want to be doing this?";
+        return prompts.all().get(0).text();
     }
 
     public void setEnabled(boolean enabled) {
@@ -122,7 +124,13 @@ public class Reminders {
         var schedule = Schedule.read(data);
         var local = now.atZone(clock.getZone()).toLocalTime();
         if (local.isBefore(schedule.earliest()) || local.isAfter(schedule.latest())) return;
-        Post post = new Post(UUID.randomUUID(), now, prompt());
-        if (delivery.post(post, Duration.ofMinutes(5))) history.record(post, schedule);
+        var available = prompts.all();
+        int index = prompts.nextIndex(available.size());
+        Prompt prompt = available.get(index);
+        Post post = new Post(UUID.randomUUID(), now, prompt.text(), prompt.image());
+        if (delivery.post(post, Duration.ofMinutes(5))) {
+            history.record(post, schedule);
+            prompts.posted(index);
+        }
     }
 }

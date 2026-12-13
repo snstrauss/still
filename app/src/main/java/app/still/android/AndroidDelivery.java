@@ -7,6 +7,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 
 import app.still.Delivery;
 import app.still.Post;
@@ -84,15 +85,21 @@ final class AndroidDelivery implements Delivery {
 
     @Override public boolean post(Post reminder, Duration timeout) {
         if (!notificationsAllowed()) return false;
-        Notification notification = new Notification.Builder(context, CHANNEL)
+        var builder = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.sun)
                 .setColor(context.getColor(R.color.pine))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentTitle(reminder.prompt())
                 .setContentIntent(open(reminder.id()))
-                .setTimeoutAfter(timeout.toMillis())
-                .build();
-        notifications.notify(NOTIFICATION, notification);
+                .setTimeoutAfter(timeout.toMillis());
+        Bitmap image = PromptImages.load(context, reminder.image());
+        if (image != null) {
+            builder.setLargeIcon(PromptImages.thumbnail(image))
+                    .setStyle(new Notification.BigPictureStyle()
+                            .bigPicture(PromptImages.expanded(image))
+                            .bigLargeIcon((Bitmap) null));
+        }
+        notifications.notify(NOTIFICATION, builder.build());
         return true;
     }
 }
