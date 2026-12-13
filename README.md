@@ -48,6 +48,14 @@ short for the banner. **Choose image** uses the system photo picker. Saving
 keeps a private copy up to 960 pixels on the longest side for offline use.
 Changing a photo leaves earlier reminders and their images in local history.
 
+## Read reminder history
+
+Open **Reminder history** to see the newest posts first. A row distinguishes
+unopened reminders from those opened without answering and from each explicit
+response. Tap a row to see the original prompt, photo if present, schedule,
+event times, suggestions and chosen activity. Times use the current time zone.
+Reading a past reminder leaves its open and response records unchanged.
+
 ## Check on the Pixel
 
 Open still and turn on Reminders. Allow notifications and grant **Alarms &
@@ -86,6 +94,10 @@ screen visibility through the Reminders notification channel and device modes.
   choices appear together after about three seconds. Try Back or Close
   before answering. Reopen it and check that either choice clears the
   notification.
+- Open **Reminder history** after ignoring one reminder, leaving another
+  unanswered and trying both responses. Check that all four outcomes are
+  distinct. Tap an entry after editing prompts, schedule or menu items and
+  verify that it still shows the original details.
 
 These are device checks. Passing the local JVM tests and APK verification
 does not establish delivery behavior under Android power management.

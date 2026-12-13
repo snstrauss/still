@@ -8,6 +8,7 @@
     <application android:label="still" android:theme="@style/Still" android:icon="@mipmap/still"
         android:allowBackup="false">
         <activity android:name=".android.MenuActivity" android:exported="false" />
+        <activity android:name=".android.HistoryActivity" android:exported="false" />
         <activity android:name=".android.MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

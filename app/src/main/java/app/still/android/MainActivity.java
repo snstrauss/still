@@ -93,15 +93,20 @@ public final class MainActivity extends Activity {
         ui.add(settings, permissions, 12);
         ui.add(page, settings, 18);
 
-        Button menu = new Button(this);
-        menu.setText("Dopamine menu");
-        menu.setAllCaps(false);
-        menu.setTextSize(17);
-        menu.setTextColor(ACCENT);
-        menu.setBackground(ui.rounded(0xffe7f1eb, 24));
-        menu.setMinHeight(ui.dp(56));
-        menu.setOnClickListener(view -> startActivity(new Intent(this, MenuActivity.class)));
-        ui.add(page, menu, 18);
+        ui.add(page, link("Dopamine menu", MenuActivity.class), 18);
+        ui.add(page, link("Reminder history", HistoryActivity.class), 12);
+    }
+
+    private Button link(String label, Class<? extends Activity> target) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setAllCaps(false);
+        button.setTextSize(17);
+        button.setTextColor(ACCENT);
+        button.setBackground(ui.rounded(0xffe7f1eb, 24));
+        button.setMinHeight(ui.dp(56));
+        button.setOnClickListener(view -> startActivity(new Intent(this, target)));
+        return button;
     }
 
     private LinearLayout promptCard() {

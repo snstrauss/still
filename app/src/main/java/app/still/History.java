@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Properties;
 import java.util.UUID;
+import java.util.function.Function;
 
 public final class History {
     private final Path directory;
@@ -39,15 +40,30 @@ public final class History {
         return data.containsKey("earliest") ? Schedule.read(data) : null;
     }
 
+    public record Entry(Post post, Schedule schedule, Instant openedAt, Response response,
+                        Instant respondedAt, List<Menu.Item> suggestions, String activity) {}
+
+    public List<Entry> newestFirst() {
+        var entries = readAll(data -> new Entry(read(data), Schedule.read(data), time(data, "openedAt"),
+                response(data), time(data, "respondedAt"), suggestions(data), data.getProperty("activity")));
+        entries.sort(Comparator.comparing((Entry entry) -> entry.post().postedAt()).reversed());
+        return entries;
+    }
+
     public List<Post> posts() {
-        var posts = new ArrayList<Post>();
+        var posts = readAll(this::read);
+        posts.sort(Comparator.comparing(Post::postedAt));
+        return posts;
+    }
+
+    private <T> List<T> readAll(Function<Properties, T> decode) {
+        var posts = new ArrayList<T>();
         if (!Files.exists(directory)) return posts;
         try (var files = Files.newDirectoryStream(directory, "*.properties")) {
-            for (Path file : files) posts.add(read(LocalData.read(file)));
+            for (Path file : files) posts.add(decode.apply(LocalData.read(file)));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        posts.sort(Comparator.comparing(Post::postedAt));
         return posts;
     }
 
@@ -79,26 +95,33 @@ public final class History {
         return true;
     }
 
-    private Instant time(UUID id, String key) {
-        String value = LocalData.read(file(id)).getProperty(key);
+    private Instant time(Properties data, String key) {
+        String value = data.getProperty(key);
         return value == null ? null : Instant.parse(value);
     }
 
     public Instant openedAt(UUID id) {
-        return time(id, "openedAt");
+        return time(LocalData.read(file(id)), "openedAt");
     }
 
     public Response response(UUID id) {
-        String value = LocalData.read(file(id)).getProperty("response");
+        return response(LocalData.read(file(id)));
+    }
+
+    private Response response(Properties data) {
+        String value = data.getProperty("response");
         return value == null ? null : Response.valueOf(value);
     }
 
     public Instant respondedAt(UUID id) {
-        return time(id, "respondedAt");
+        return time(LocalData.read(file(id)), "respondedAt");
     }
 
     public List<Menu.Item> suggestions(UUID id) {
-        var data = LocalData.read(file(id));
+        return suggestions(LocalData.read(file(id)));
+    }
+
+    private List<Menu.Item> suggestions(Properties data) {
         var offered = new ArrayList<Menu.Item>();
         for (int i = 0; data.containsKey("suggestion." + i); i++) {
             offered.add(new Menu.Item(data.getProperty("suggestion." + i),

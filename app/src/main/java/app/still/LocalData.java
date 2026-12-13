@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 
-/** Each file is replaced atomically. All app entry points run on Android's main thread. */
+/** Each file is replaced atomically. Writes run on Android's main thread. */
 final class LocalData {
     static Properties read(Path file) {
         Properties data = new Properties();
