@@ -31,6 +31,16 @@ Still leaves at least 15 minutes between reminders. A short window may fit
 fewer than requested. An alarm can arrive up to one minute late within the
 window. Later alarms are skipped.
 
+## Choose an activity
+
+Open **Dopamine menu** and tap **Add activity**. Choose Snack, Main course,
+or Dessert. Tap a saved activity to change its name or course.
+
+**Do something else** records your response immediately. Pick a suggestion,
+choose **Enter my own activity**, or leave the activity unspecified. The last
+two options also work with an empty menu. To keep a new activity for future
+suggestions, check **Save to dopamine menu** and pick a course.
+
 ## Check on the Pixel
 
 Open still and turn on Reminders. Allow notifications and grant **Alarms &

@@ -70,6 +70,9 @@ public final class Menu {
     }
 
     public boolean oneOff(UUID id, String name, Course saveTo) {
+        if (saveTo != null && items().stream().anyMatch(item -> item.name().equalsIgnoreCase(name.strip()))) {
+            return false;
+        }
         if (name.isBlank() || !history.choose(id, name.strip())) return false;
         if (saveTo != null) save(null, new Item(name, saveTo));
         return true;

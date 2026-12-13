@@ -16,6 +16,7 @@ public class MenuTest {
         chooseSuggestion(root.resolve("choose"));
         emptyMenu(root.resolve("empty"));
         saveOneOff(root.resolve("save"));
+        keepExistingCourse(root.resolve("existing"));
     }
 
     private static void editMenu(Path files) {
@@ -114,5 +115,16 @@ public class MenuTest {
         assert history.activity(id).equals("Play a game");
         assert history.suggestions(id).isEmpty();
         assert new Menu(files).items().equals(List.of(new Item("Play a game", DESSERT)));
+    }
+
+    private static void keepExistingCourse(Path files) {
+        Menu menu = new Menu(files);
+        Item swim = new Item("Swim", MAIN);
+        assert menu.save(null, swim);
+        UUID id = change(files);
+        assert !menu.oneOff(id, "swim", DESSERT);
+        assert menu.oneOff(id, "Swim", null);
+        assert new Menu(files).items().equals(List.of(swim));
+        assert new History(files).activity(id).equals("Swim");
     }
 }

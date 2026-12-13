@@ -87,6 +87,16 @@ public final class MainActivity extends Activity {
         });
         ui.add(settings, permissions, 12);
         ui.add(page, settings, 18);
+
+        Button menu = new Button(this);
+        menu.setText("Dopamine menu");
+        menu.setAllCaps(false);
+        menu.setTextSize(17);
+        menu.setTextColor(ACCENT);
+        menu.setBackground(ui.rounded(0xffe7f1eb, 24));
+        menu.setMinHeight(ui.dp(56));
+        menu.setOnClickListener(view -> startActivity(new Intent(this, MenuActivity.class)));
+        ui.add(page, menu, 18);
     }
 
     private LinearLayout promptCard() {

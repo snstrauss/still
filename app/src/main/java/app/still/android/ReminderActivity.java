@@ -1,6 +1,7 @@
 package app.still.android;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.RippleDrawable;
@@ -86,7 +87,11 @@ public final class ReminderActivity extends Activity {
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x35ffffff),
                 ui.rounded(ACCENT, 28), null));
         button.setOnClickListener(view -> {
-            if (reminder.respond(response)) finish();
+            if (!reminder.respond(response)) return;
+            if (response == Response.CHANGE) {
+                startActivity(new Intent(this, MenuActivity.class).setAction(reminder.post().id().toString()));
+            }
+            finish();
         });
         return button;
     }
