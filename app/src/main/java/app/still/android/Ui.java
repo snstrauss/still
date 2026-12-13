@@ -1,6 +1,9 @@
 package app.still.android;
 
 import android.app.Activity;
+import android.graphics.Typeface;
+import android.text.Layout;
+import android.view.Gravity;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.WindowInsets;
@@ -46,6 +49,22 @@ public final class Ui {
         var layout = new LinearLayout(activity);
         layout.setOrientation(LinearLayout.VERTICAL);
         return layout;
+    }
+
+    LinearLayout promptCard() {
+        var card = column();
+        card.setBackground(rounded(0xfff7ebd6, 28));
+        card.setClipToOutline(true);
+        return card;
+    }
+
+    TextView promptText(String value, int sp) {
+        TextView prompt = text(value, sp, INK);
+        prompt.setTypeface(Typeface.SERIF);
+        prompt.setGravity(Gravity.CENTER);
+        prompt.setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED);
+        prompt.setPadding(dp(22), 0, dp(22), 0);
+        return prompt;
     }
 
     public TextView text(String value, int sp, int color) {

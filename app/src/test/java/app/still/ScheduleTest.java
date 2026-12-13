@@ -9,7 +9,7 @@ import java.time.ZoneOffset;
 
 public class ScheduleTest {
     private final Path files;
-    private final RemindersTest.Phone phone = new RemindersTest.Phone();
+    private final Phone phone = new Phone();
 
     private ScheduleTest(Path files) {
         this.files = files;

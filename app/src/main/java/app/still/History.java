@@ -23,15 +23,15 @@ public final class History {
         schedule.write(data);
         data.setProperty("id", post.id().toString());
         data.setProperty("postedAt", post.postedAt().toString());
-        data.setProperty("prompt", post.prompt());
-        if (post.image() != null) data.setProperty("image", post.image().toString());
+        data.setProperty("prompt", post.prompt().text());
+        if (post.prompt().image() != null) data.setProperty("image", post.prompt().image().toString());
         LocalData.write(file(post.id()), data);
     }
 
     private Post read(Properties data) {
         return new Post(UUID.fromString(data.getProperty("id")),
-                Instant.parse(data.getProperty("postedAt")), data.getProperty("prompt"),
-                data.containsKey("image") ? UUID.fromString(data.getProperty("image")) : null);
+                Instant.parse(data.getProperty("postedAt")), new Prompt(data.getProperty("prompt"),
+                        data.containsKey("image") ? UUID.fromString(data.getProperty("image")) : null));
     }
 
     public Schedule schedule(UUID id) {

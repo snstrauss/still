@@ -9,15 +9,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class PromptTest {
-    private final ResponseTest.TestClock clock = new ResponseTest.TestClock();
-    private final RemindersTest.Phone phone = new RemindersTest.Phone();
+    private final Phone phone = new Phone();
     private final Path files;
     private final Prompts prompts;
 
     private PromptTest(Path files) {
         this.files = files;
         prompts = new Prompts(files);
-        new Reminders(files, clock, phone).setEnabled(true);
+        phone.start(files);
     }
 
     public static void main(String[] args) throws IOException {
@@ -30,28 +29,25 @@ public class PromptTest {
     }
 
     private Post deliver() {
-        clock.now = phone.alarm;
-        new Reminders(files, clock, phone).onAlarm();
-        assert phone.visible().postedAt().equals(clock.now);
-        return phone.visible();
+        return phone.deliver(files);
     }
 
     private void rotateAfterAddingPrompts() {
-        String first = deliver().prompt();
-        assert deliver().prompt().equals(first);
+        String first = deliver().prompt().text();
+        assert deliver().prompt().text().equals(first);
         prompts.add(new Prompt("What do I need?", null));
-        assert deliver().prompt().equals("What do I need?");
+        assert deliver().prompt().text().equals("What do I need?");
         prompts.add(new Prompt("Time for a break?", null));
         Set<String> available = Set.of(first, "What do I need?", "Time for a break?");
-        String last = deliver().prompt();
+        String last = deliver().prompt().text();
         assert last.equals("Time for a break?");
         for (int round = 0; round < 4; ++round) {
             Set<String> seen = new HashSet<>();
             for (int i = 0; i < available.size(); i++) {
                 Post post = deliver();
-                assert !post.prompt().equals(last);
-                assert new Reminders(files, clock, phone).open(post.id()).post().equals(post);
-                last = post.prompt();
+                assert !post.prompt().text().equals(last);
+                assert new Reminders(files, phone.clock, phone).open(post.id()).post().equals(post);
+                last = post.prompt().text();
                 seen.add(last);
             }
             assert seen.equals(available);
@@ -59,11 +55,11 @@ public class PromptTest {
     }
 
     private void avoidRepeatAfterEdits() {
-        String original = deliver().prompt();
+        String original = deliver().prompt().text();
         prompts.edit(0, new Prompt("Look up", null));
         prompts.add(new Prompt(original, null));
-        assert deliver().prompt().equals("Look up");
-        assert deliver().prompt().equals(original);
+        assert deliver().prompt().text().equals("Look up");
+        assert deliver().prompt().text().equals(original);
     }
 
     private void keepPostedImage() throws IOException {
@@ -72,13 +68,13 @@ public class PromptTest {
         var image = prompts.saveImage(png);
         prompts.edit(0, new Prompt("Look up", image));
         Post post = deliver();
-        assert post.image().equals(image);
+        assert post.prompt().image().equals(image);
         prompts.edit(0, new Prompt("Changed", null));
-        var opened = new Reminders(files, clock, phone).open(post.id()).post();
+        var opened = new Reminders(files, phone.clock, phone).open(post.id()).post();
         assert opened.equals(post);
         assert new History(files).posts().get(0).equals(post);
-        assert Arrays.equals(Files.readAllBytes(new Prompts(files).image(opened.image())), png);
-        assert deliver().image() == null;
+        assert Arrays.equals(Files.readAllBytes(new Prompts(files).image(opened.prompt().image())), png);
+        assert deliver().prompt().image() == null;
     }
 
     private void requirePromptText() {
@@ -86,7 +82,7 @@ public class PromptTest {
             prompts.edit(0, new Prompt("   ", null));
             throw new AssertionError("Accepted an empty prompt");
         } catch (IllegalArgumentException expected) {
-            assert deliver().prompt().equals("Do I still want to be doing this?");
+            assert deliver().prompt().text().equals("Do I still want to be doing this?");
         }
     }
 
@@ -95,9 +91,9 @@ public class PromptTest {
         assert prompts.all().get(0).text().equals("Do I still want to be doing this?");
         prompts.edit(0, new Prompt("Still enjoying this?", null));
         Post first = deliver();
-        assert first.prompt().equals("Still enjoying this?");
+        assert first.prompt().text().equals("Still enjoying this?");
         prompts.edit(0, new Prompt("What comes next?", null));
-        assert new Reminders(files, clock, phone).open(first.id()).post().equals(first);
+        assert new Reminders(files, phone.clock, phone).open(first.id()).post().equals(first);
         assert new History(files).posts().get(0).equals(first);
         assert prompts.all().size() == 1;
     }

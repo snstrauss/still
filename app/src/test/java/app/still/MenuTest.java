@@ -33,15 +33,11 @@ public class MenuTest {
     }
 
     private static UUID change(Path files) {
-        var clock = new ResponseTest.TestClock();
-        var phone = new RemindersTest.Phone();
-        var app = new Reminders(files, clock, phone);
-        app.setEnabled(true);
-        clock.now = phone.alarm;
-        app.onAlarm();
-        UUID id = phone.visible().id();
+        var phone = new Phone();
+        var app = phone.start(files);
+        UUID id = phone.deliver(files).id();
         Reminder reminder = app.open(id);
-        clock.now = clock.now.plusSeconds(3);
+        phone.clock.now = phone.clock.now.plusSeconds(3);
         assert reminder.respond(Response.CHANGE);
         assert phone.visible() == null;
         return id;

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -40,11 +41,15 @@ public final class Menu {
                 .toList();
     }
 
+    private boolean contains(Properties data, String name) {
+        return data.stringPropertyNames().stream().anyMatch(name::equalsIgnoreCase);
+    }
+
     /** Pass null for a new activity. Names identify activities across courses. */
     public boolean save(Item original, Item item) {
         var data = LocalData.read(file);
         if (original != null && !data.remove(original.name(), original.course().name())) return false;
-        if (data.stringPropertyNames().stream().anyMatch(item.name()::equalsIgnoreCase)) return false;
+        if (contains(data, item.name())) return false;
         data.setProperty(item.name(), item.course().name());
         LocalData.write(file, data);
         return true;
@@ -70,11 +75,13 @@ public final class Menu {
     }
 
     public boolean oneOff(UUID id, String name, Course saveTo) {
-        if (saveTo != null && items().stream().anyMatch(item -> item.name().equalsIgnoreCase(name.strip()))) {
-            return false;
-        }
-        if (name.isBlank() || !history.choose(id, name.strip())) return false;
-        if (saveTo != null) save(null, new Item(name, saveTo));
+        name = name.strip();
+        if (name.isEmpty()) return false;
+        if (saveTo == null) return history.choose(id, name);
+        var data = LocalData.read(file);
+        if (contains(data, name) || !history.choose(id, name)) return false;
+        data.setProperty(name, saveTo.name());
+        LocalData.write(file, data);
         return true;
     }
 }

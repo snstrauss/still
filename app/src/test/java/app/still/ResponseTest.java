@@ -1,33 +1,20 @@
 package app.still;
 
 import java.nio.file.Path;
-import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.UUID;
 
 public class ResponseTest {
-    static final class TestClock extends Clock {
-        Instant now = Instant.parse("2026-08-10T08:00:00Z");
-        public ZoneId getZone() { return ZoneOffset.UTC; }
-        public Clock withZone(ZoneId zone) { return Clock.fixed(now, zone); }
-        public Instant instant() { return now; }
-    }
-
-    private final TestClock clock = new TestClock();
-    private final RemindersTest.Phone phone = new RemindersTest.Phone();
+    private final Phone phone = new Phone();
+    private final Phone.TestClock clock = phone.clock;
     private final Path files;
     private final Reminders app;
     private final UUID id;
 
     private ResponseTest(Path files) {
         this.files = files;
-        app = new Reminders(files, clock, phone);
-        app.setEnabled(true);
-        clock.now = phone.alarm;
-        app.onAlarm();
-        id = phone.visible().id();
+        app = phone.start(files);
+        id = phone.deliver(files).id();
         clock.now = clock.now.plusSeconds(15);
     }
 

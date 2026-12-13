@@ -5,47 +5,14 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.Duration;
 import java.time.ZoneOffset;
-import java.util.UUID;
-import java.util.HashMap;
-import java.util.Map;
 
 public class RemindersTest {
-    static class Phone implements Delivery {
-        Instant alarm;
-        private record Notification(Post post, Duration expires) {}
-        private final Map<Integer, Notification> active = new HashMap<>();
-        private Duration elapsed = Duration.ZERO;
-
-        public boolean post(int slot, Post reminder, Duration timeout) {
-            active.put(slot, new Notification(reminder, elapsed.plus(timeout)));
-            return true;
-        }
-
-        void elapse(Duration duration) {
-            elapsed = elapsed.plus(duration);
-            active.values().removeIf(entry -> elapsed.compareTo(entry.expires()) >= 0);
-        }
-
-        Post visible() {
-            assert active.size() <= 1 : "stacked notifications";
-            return active.isEmpty() ? null : active.values().iterator().next().post();
-        }
-
-        public void clear(int slot, UUID id) {
-            active.computeIfPresent(slot, (key, entry) -> entry.post().id().equals(id) ? null : entry);
-        }
-
-        public void schedule(Instant time) { alarm = time; }
-        public void cancelAlarm() { alarm = null; }
-    }
-
     public static void main(String[] args) {
         Path files = Path.of(args[0]);
         Clock now = Clock.fixed(Instant.parse("2026-08-10T10:00:00Z"), ZoneOffset.UTC);
         Phone phone = new Phone();
         Reminders reminders = new Reminders(files, now, phone);
         assert !reminders.enabled();
-        assert reminders.prompt().equals("Do I still want to be doing this?");
 
         reminders.setEnabled(true);
         assert phone.alarm.isAfter(now.instant());
@@ -57,7 +24,7 @@ public class RemindersTest {
         // The process can be recreated by Android on alarm delivery.
         Instant due = phone.alarm;
         new Reminders(files, Clock.fixed(due, ZoneOffset.UTC), phone).onAlarm();
-        assert phone.visible().prompt().equals("Do I still want to be doing this?");
+        assert phone.visible().prompt().text().equals("Do I still want to be doing this?");
         var posts = new History(files).posts();
         assert posts.size() == 1;
         assert posts.get(0).postedAt().equals(due);

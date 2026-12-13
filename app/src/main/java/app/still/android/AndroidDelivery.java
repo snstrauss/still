@@ -88,10 +88,10 @@ final class AndroidDelivery implements Delivery {
                 .setSmallIcon(R.drawable.sun)
                 .setColor(context.getColor(R.color.pine))
                 .setCategory(Notification.CATEGORY_REMINDER)
-                .setContentTitle(reminder.prompt())
+                .setContentTitle(reminder.prompt().text())
                 .setContentIntent(open(reminder.id()))
                 .setTimeoutAfter(timeout.toMillis());
-        Bitmap image = PromptImages.load(context, reminder.image());
+        Bitmap image = PromptImages.load(context, reminder.prompt().image());
         if (image != null) {
             builder.setLargeIcon(PromptImages.thumbnail(image))
                     .setStyle(new Notification.BigPictureStyle()

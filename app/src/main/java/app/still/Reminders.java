@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Properties;
-import java.util.stream.Collectors;
 import java.util.UUID;
 
 public class Reminders {
@@ -44,10 +43,6 @@ public class Reminders {
         reschedule(data);
     }
 
-    public String prompt() {
-        return prompts.all().get(0).text();
-    }
-
     public void setEnabled(boolean enabled) {
         var data = LocalData.read(settings);
         data.setProperty("enabled", String.valueOf(enabled));
@@ -57,7 +52,7 @@ public class Reminders {
     private void reschedule(Properties data) {
         if (!Boolean.parseBoolean(data.getProperty("enabled"))) {
             delivery.cancelAlarm();
-            data.remove("alarms");
+            AlarmPlan.clear(data);
             LocalData.write(settings, data);
             return;
         }
@@ -83,9 +78,7 @@ public class Reminders {
             day = day.plusDays(1);
             times.addAll(schedule.times(day, clock.getZone(), after, schedule.count()));
         }
-        data.setProperty("zone", clock.getZone().getId());
-        data.setProperty("plannedAt", clock.instant().toString());
-        data.setProperty("alarms", times.stream().map(Instant::toString).collect(Collectors.joining(",")));
+        new AlarmPlan(clock.getZone(), clock.instant(), times).write(data);
         LocalData.write(settings, data);
         delivery.schedule(times.getFirst());
     }
@@ -101,20 +94,15 @@ public class Reminders {
     private void advance(boolean fromAlarm) {
         var data = LocalData.read(settings);
         if (!Boolean.parseBoolean(data.getProperty("enabled"))) return;
-        if (!data.containsKey("alarms") || !clock.getZone().getId().equals(data.getProperty("zone"))) {
+        AlarmPlan plan = AlarmPlan.read(data);
+        if (plan == null || !plan.validAt(clock)) {
             reschedule(data);
             return;
         }
 
         Instant now = clock.instant();
-        var times = new ArrayDeque<Instant>();
-        for (String time : data.getProperty("alarms").split(",")) times.add(Instant.parse(time));
+        var times = plan.upcoming();
         Instant due = times.getFirst();
-        if (now.isBefore(Instant.parse(data.getProperty("plannedAt")))
-                || due.atZone(clock.getZone()).toLocalDate().isBefore(LocalDate.now(clock))) {
-            reschedule(data);
-            return;
-        }
         while (!times.isEmpty() && !times.getFirst().isAfter(now)) times.removeFirst();
         boolean onTime = fromAlarm && !now.isBefore(due) && !now.isAfter(due.plus(Schedule.MAX_LATENESS));
         scheduleNext(data, times, onTime ? now.plus(Schedule.MIN_SPACING) : now);
@@ -125,7 +113,7 @@ public class Reminders {
         var available = prompts.all();
         int index = prompts.nextIndex(available);
         Prompt prompt = available.get(index);
-        Post post = new Post(UUID.randomUUID(), now, prompt.text(), prompt.image());
+        Post post = new Post(UUID.randomUUID(), now, prompt);
         if (delivery.post(Delivery.REMINDER_SLOT, post, Delivery.EXPIRY)) {
             history.record(post, schedule);
             prompts.posted(index, prompt);

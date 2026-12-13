@@ -105,19 +105,13 @@ public final class MainActivity extends Activity {
     }
 
     private LinearLayout promptCard() {
-        var card = ui.column();
-        card.setBackground(ui.rounded(0xfff7ebd6, 28));
-        card.setClipToOutline(true);
+        var card = ui.promptCard();
         TextView label = ui.text("YOUR PROMPT", 12, 0xff73613f);
         label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         label.setLetterSpacing(0.16f);
         label.setGravity(Gravity.CENTER);
         ui.add(card, label, 32);
-        preview = ui.text("", 29, INK);
-        preview.setTypeface(Typeface.SERIF);
-        preview.setGravity(Gravity.CENTER);
-        preview.setPadding(ui.dp(22), 0, ui.dp(22), 0);
-        preview.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
+        preview = ui.promptText("", 29);
         ui.add(card, preview, 16);
         editPrompts = new Button(this, null, android.R.attr.borderlessButtonStyle);
         editPrompts.setAllCaps(false);

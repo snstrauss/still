@@ -3,10 +3,8 @@ package app.still.android;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
-import android.text.Layout;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -59,17 +57,10 @@ public final class ReminderActivity extends Activity {
     }
 
     private LinearLayout promptCard() {
-        LinearLayout card = ui.column();
-        card.setBackground(ui.rounded(0xfff7ebd6, 28));
-        card.setClipToOutline(true);
-        TextView prompt = ui.text(reminder.post().prompt(), 32, INK);
-        prompt.setTypeface(Typeface.SERIF);
-        prompt.setGravity(Gravity.CENTER);
-        prompt.setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED);
-        prompt.setPadding(ui.dp(22), 0, ui.dp(22), 0);
-        ui.add(card, prompt, 44);
+        var card = ui.promptCard();
+        ui.add(card, ui.promptText(reminder.post().prompt().text(), 32), 44);
         ImageView image = new ImageView(this);
-        PromptImages.show(image, reminder.post().image(), ui);
+        PromptImages.show(image, reminder.post().prompt().image(), ui);
         ui.add(card, image, 16);
         return card;
     }
