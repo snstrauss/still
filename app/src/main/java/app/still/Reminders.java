@@ -9,12 +9,14 @@ import java.util.UUID;
 public class Reminders {
     private final Path settings;
     private final History history;
+    private final Prompts prompts;
     private final Clock clock;
     private final Delivery delivery;
 
     public Reminders(Path files, Clock clock, Delivery delivery) {
         settings = files.resolve("settings.properties");
         history = new History(files);
+        prompts = new Prompts(files);
         this.clock = clock;
         this.delivery = delivery;
     }
@@ -29,7 +31,7 @@ public class Reminders {
     }
 
     public String prompt() {
-        return "Do I still want to be doing this?";
+        return prompts.all().get(0).text();
     }
 
     public void setEnabled(boolean enabled) {
@@ -52,7 +54,13 @@ public class Reminders {
         if (alarm == null || clock.instant().isBefore(Instant.parse(alarm))) return;
         data.remove("alarm");
         LocalData.write(settings, data);
-        Post post = new Post(UUID.randomUUID(), clock.instant(), prompt());
-        if (delivery.post(post, Duration.ofMinutes(5))) history.record(post);
+        var available = prompts.all();
+        int index = prompts.nextIndex(available.size());
+        Prompt prompt = available.get(index);
+        Post post = new Post(UUID.randomUUID(), clock.instant(), prompt.text(), prompt.image());
+        if (delivery.post(post, Duration.ofMinutes(5))) {
+            history.record(post);
+            prompts.posted(index);
+        }
     }
 }

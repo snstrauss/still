@@ -13,7 +13,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import app.still.R;
 import app.still.Reminder;
 import app.still.Response;
 
@@ -68,11 +67,9 @@ public final class ReminderActivity extends Activity {
         prompt.setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED);
         prompt.setPadding(ui.dp(22), 0, ui.dp(22), 0);
         ui.add(card, prompt, 44);
-        ImageView lake = new ImageView(this);
-        lake.setImageResource(R.drawable.lake);
-        lake.setAdjustViewBounds(true);
-        lake.setScaleType(ImageView.ScaleType.FIT_XY);
-        ui.add(card, lake, 8);
+        ImageView image = new ImageView(this);
+        PromptImages.show(image, reminder.post().image(), ui);
+        ui.add(card, image, 16);
         return card;
     }
 
