@@ -24,6 +24,7 @@ public class PromptTest {
         Path root = Path.of(args[0]);
         new PromptTest(root.resolve("edit")).editStartingPrompt();
         new PromptTest(root.resolve("rotate")).rotateAfterAddingPrompts();
+        new PromptTest(root.resolve("moved")).avoidRepeatAfterEdits();
         new PromptTest(root.resolve("image")).keepPostedImage();
         new PromptTest(root.resolve("blank")).requirePromptText();
     }
@@ -55,6 +56,14 @@ public class PromptTest {
             }
             assert seen.equals(available);
         }
+    }
+
+    private void avoidRepeatAfterEdits() {
+        String original = deliver().prompt();
+        prompts.edit(0, new Prompt("Look up", null));
+        prompts.add(new Prompt(original, null));
+        assert deliver().prompt().equals("Look up");
+        assert deliver().prompt().equals(original);
     }
 
     private void keepPostedImage() throws IOException {

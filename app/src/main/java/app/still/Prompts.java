@@ -54,30 +54,33 @@ public final class Prompts {
         return images.resolve(id.toString());
     }
 
-    // Draw without replacement. New prompts join the current round.
-    int nextIndex(int count) {
+    // Prefer unseen prompts. An edit can move the last posted content to
+    // another index, or leave only copies of it in the unfinished round.
+    int nextIndex(List<Prompt> available) {
         Properties data = LocalData.read(file);
-        List<Integer> remaining = new ArrayList<>();
-        for (int i = 0; i < count; ++i) {
-            if (!data.containsKey("shown." + i)) remaining.add(i);
+        List<Integer> alternatives = new ArrayList<>();
+        List<Integer> unseen = new ArrayList<>();
+        for (int i = 0; i < available.size(); i++) {
+            Prompt prompt = available.get(i);
+            if (prompt.text().equals(data.getProperty("lastText"))
+                    && String.valueOf(prompt.image()).equals(data.getProperty("lastImage"))) continue;
+            alternatives.add(i);
+            if (!data.containsKey("shown." + i)) unseen.add(i);
         }
-        if (remaining.isEmpty()) {
-            int last = Integer.parseInt(data.getProperty("last"));
-            for (int i = 0; i < count; i++) {
-                if (i != last || count == 1) remaining.add(i);
-            }
-        }
-        Collections.shuffle(remaining);
-        return remaining.get(0);
+        if (alternatives.isEmpty()) return 0;
+        var candidates = unseen.isEmpty() ? alternatives : unseen;
+        Collections.shuffle(candidates);
+        return candidates.get(0);
     }
 
-    void posted(int index) {
+    void posted(int index, Prompt prompt) {
         Properties data = LocalData.read(file);
         if (data.containsKey("shown." + index)) {
             data.keySet().removeIf(key -> key.toString().startsWith("shown."));
         }
         data.setProperty("shown." + index, "true");
-        data.setProperty("last", String.valueOf(index));
+        data.setProperty("lastText", prompt.text());
+        data.setProperty("lastImage", String.valueOf(prompt.image()));
         LocalData.write(file, data);
     }
 }

@@ -124,12 +124,12 @@ public class Reminders {
         var local = now.atZone(clock.getZone()).toLocalTime();
         if (local.isBefore(schedule.earliest()) || local.isAfter(schedule.latest())) return;
         var available = prompts.all();
-        int index = prompts.nextIndex(available.size());
+        int index = prompts.nextIndex(available);
         Prompt prompt = available.get(index);
         Post post = new Post(UUID.randomUUID(), now, prompt.text(), prompt.image());
         if (delivery.post(post, Duration.ofMinutes(5))) {
             history.record(post, schedule);
-            prompts.posted(index);
+            prompts.posted(index, prompt);
         }
     }
 }
