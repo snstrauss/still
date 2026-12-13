@@ -30,6 +30,7 @@ public class ScheduleTest {
         new ScheduleTest(root.resolve("lateDelivery")).lateDelivery();
         new ScheduleTest(root.resolve("reboot")).reboot();
         new ScheduleTest(root.resolve("zoneChange")).zoneChange();
+        new ScheduleTest(root.resolve("tightWindow")).tightWindow();
         new ScheduleTest(root.resolve("windowEnd")).windowEnd();
         new ScheduleTest(root.resolve("missingHour")).missingHour();
         new ScheduleTest(root.resolve("clockCorrection")).clockCorrection();
@@ -179,6 +180,28 @@ public class ScheduleTest {
         assert !phone.alarm.isAfter(Instant.parse("2026-08-10T09:01:00Z"));
         new Reminders(files, Clock.fixed(phone.alarm, ZoneOffset.UTC), phone).onAlarm();
         assert !phone.alarm.isBefore(Instant.parse("2026-08-11T09:00:00Z"));
+    }
+
+    private void tightWindow() {
+        var start = Instant.parse("2026-08-10T07:00:00Z");
+        var app = at(start.minusSeconds(60));
+        app.saveSchedule(new Schedule(LocalTime.of(9, 0), LocalTime.of(9, 32), 3));
+        app.setEnabled(true);
+        var firstTimes = new java.util.HashSet<Duration>();
+        for (int day = 0; day < 5; day++) {
+            firstTimes.add(Duration.between(start, phone.alarm));
+            var first = phone.alarm.plusSeconds(60);
+            at(first).onAlarm();
+            assert phone.visible.postedAt().equals(first);
+            assert Duration.between(first, phone.alarm).toMinutes() >= 15;
+            var second = phone.alarm.plusSeconds(60);
+            assert !second.isAfter(start.plusSeconds(32 * 60));
+            at(second).onAlarm();
+            assert phone.visible.postedAt().equals(second);
+            start = start.plus(Duration.ofDays(1));
+            assert !phone.alarm.isBefore(start);
+        }
+        assert firstTimes.size() > 1;
     }
 
     private void windowEnd() {

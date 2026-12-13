@@ -26,8 +26,10 @@ public record Schedule(LocalTime earliest, LocalTime latest, int count) {
         data.setProperty("count", Integer.toString(count));
     }
 
-    // Allow one minute of alarm latency while still keeping posts 15 minutes apart.
-    private static final long GAP = Duration.ofMinutes(16).toSeconds();
+    static final Duration MIN_SPACING = Duration.ofMinutes(15);
+    static final Duration MAX_LATENESS = Duration.ofMinutes(1);
+    private static final long GAP = MIN_SPACING.plus(MAX_LATENESS).toSeconds();
+    private static final long JITTER_SECONDS = 15;
 
     // A wall time skipped by daylight saving ends the old interval and starts the new one.
     private static long boundary(LocalDateTime local, ZoneId zone, boolean start) {
@@ -41,8 +43,12 @@ public record Schedule(LocalTime earliest, LocalTime latest, int count) {
     List<Instant> times(LocalDate day, ZoneId zone, Instant after, int remaining) {
         long first = Math.max(boundary(day.atTime(earliest), zone, true), after.getEpochSecond() + 1);
         long last = boundary(day.atTime(latest), zone, false);
-        if (first > last || remaining <= 0) return List.of();
-        int size = Math.min(remaining, (int) ((last - first) / GAP) + 1);
+        if (first >= last || remaining <= 0) return List.of();
+        // Keep the final alarm inside the window even when delivered late.
+        // For a very short window, split the time between variation and latency.
+        last -= Math.min(MAX_LATENESS.toSeconds(), (last - first + 1) / 2);
+        int capacity = (int) ((last - first + GAP) / (GAP + JITTER_SECONDS));
+        int size = Math.min(remaining, Math.max(1, capacity));
         // Reserve the gaps, then divide the spare time into equal sections.
         // Pick one independently jittered moment from each section.
         long spare = last - first - (size - 1) * GAP;

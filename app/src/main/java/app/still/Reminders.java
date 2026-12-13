@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 import java.util.UUID;
 
 public class Reminders {
-    private static final Duration MIN_SPACING = Duration.ofMinutes(15);
     private final Path settings;
     private final History history;
     private final Prompts prompts;
@@ -71,7 +70,7 @@ public class Reminders {
             LocalDate posted = post.postedAt().atZone(clock.getZone()).toLocalDate();
             if (posted.isAfter(today)) continue;
             if (posted.equals(today)) remaining--;
-            var limit = post.postedAt().plus(MIN_SPACING);
+            var limit = post.postedAt().plus(Schedule.MIN_SPACING);
             if (after.isBefore(limit)) after = limit;
         }
         var times = schedule.times(today, clock.getZone(), after, remaining);
@@ -118,8 +117,8 @@ public class Reminders {
             return;
         }
         while (!times.isEmpty() && !times.getFirst().isAfter(now)) times.removeFirst();
-        boolean onTime = fromAlarm && !now.isBefore(due) && !now.isAfter(due.plusSeconds(60));
-        scheduleNext(data, times, onTime ? now.plus(MIN_SPACING) : now);
+        boolean onTime = fromAlarm && !now.isBefore(due) && !now.isAfter(due.plus(Schedule.MAX_LATENESS));
+        scheduleNext(data, times, onTime ? now.plus(Schedule.MIN_SPACING) : now);
         if (!onTime) return;
         var schedule = Schedule.read(data);
         var local = now.atZone(clock.getZone()).toLocalTime();
