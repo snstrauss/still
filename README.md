@@ -20,12 +20,30 @@ The build generates a signed debug APK for Android 15 or later and verifies its
 signature. Keep `out/debug.keystore` for updates on the same phone, or set
 `STILL_DEBUG_KEY` to reuse one debug keystore across checkouts.
 
+## Set a daily schedule
+
+Use **Edit schedule** to choose a same-day window and daily count. The default
+is three reminders between 9 a.m. and 9 p.m. local time. Reminders start off.
+Turning them off keeps the schedule. Turning them back on or saving a change
+uses the remaining window and counts reminders already posted today.
+
+Still leaves at least 15 minutes between reminders. A short window may fit
+fewer than requested. An alarm can arrive up to one minute late within the
+window. Later alarms are skipped.
+
 ## Check on the Pixel
 
 Open still and turn on Reminders. Allow notifications and grant **Alarms &
 reminders** access when prompted. Android controls sound, banners and lock
 screen visibility through the Reminders notification channel and device modes.
 
+- For a short delivery check, set a window starting a minute from now and
+  ending a few minutes later. Set the count above today's posts by one.
+- To check recovery, set a 34-minute window starting two minutes from now
+  and choose three more reminders than have posted today. Power off before
+  the window starts. Restart and unlock ten minutes into the window.
+  Check that the missed reminder stays skipped and the next one arrives
+  without opening still.
 - With the phone unlocked, check the banner text and sound.
 - Disconnect from the network, swipe still out of Recents, lock the phone
   and let it go idle. Check delivery, sound and lock screen presentation.

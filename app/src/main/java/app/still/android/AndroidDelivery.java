@@ -53,7 +53,13 @@ final class AndroidDelivery implements Delivery {
     }
 
     @Override public void schedule(Instant time) {
-        alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time.toEpochMilli(), alarm());
+        if (!alarmsAllowed()) return;
+        try {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time.toEpochMilli(), alarm());
+        } catch (SecurityException revoked) {
+            if (alarmsAllowed()) throw revoked;
+            // Keep the plan. Android broadcasts when exact alarm access returns.
+        }
     }
 
     @Override public void cancelAlarm() {
