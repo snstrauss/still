@@ -21,7 +21,7 @@ public class Reminders {
 
     public Reminder open(UUID id) {
         Post post = history.open(id, clock.instant());
-        return post == null ? null : new Reminder(post, clock, history, delivery);
+        return post == null ? null : new Reminder(post, clock, history, delivery, new Menu(settings.getParent()));
     }
 
     public boolean enabled() {

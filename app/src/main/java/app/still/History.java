@@ -57,11 +57,16 @@ public final class History {
         return read(data);
     }
 
-    boolean answer(UUID id, Response choice, Instant now) {
+    boolean answer(UUID id, Response choice, Instant now, List<Menu.Item> suggestions) {
         var data = LocalData.read(file(id));
         if (data.containsKey("response")) return false;
         data.setProperty("response", choice.name());
         data.setProperty("respondedAt", now.toString());
+        for (int i = 0; i < suggestions.size(); i++) {
+            var item = suggestions.get(i);
+            data.setProperty("suggestion." + i, item.name());
+            data.setProperty("course." + i, item.course().name());
+        }
         LocalData.write(file(id), data);
         return true;
     }
@@ -82,5 +87,29 @@ public final class History {
 
     public Instant respondedAt(UUID id) {
         return time(id, "respondedAt");
+    }
+
+    public List<Menu.Item> suggestions(UUID id) {
+        var data = LocalData.read(file(id));
+        var offered = new ArrayList<Menu.Item>();
+        for (int i = 0; data.containsKey("suggestion." + i); i++) {
+            offered.add(new Menu.Item(data.getProperty("suggestion." + i),
+                    Menu.Course.valueOf(data.getProperty("course." + i))));
+        }
+        return offered;
+    }
+
+    boolean choose(UUID id, String name) {
+        var data = LocalData.read(file(id));
+        if (!Response.CHANGE.name().equals(data.getProperty("response")) || data.containsKey("activity")) {
+            return false;
+        }
+        data.setProperty("activity", name);
+        LocalData.write(file(id), data);
+        return true;
+    }
+
+    public String activity(UUID id) {
+        return LocalData.read(file(id)).getProperty("activity");
     }
 }
