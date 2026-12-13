@@ -54,6 +54,9 @@ Open still and turn on Reminders. Allow notifications and grant **Alarms &
 reminders** access when prompted. Android controls sound, banners and lock
 screen visibility through the Reminders notification channel and device modes.
 
+- Drag the switch off by its thumb. Reopen still and check it stays off,
+  keeps the schedule and delivers nothing in the next window. Drag it on
+  again and check that it stays on after reopening. Repeat with taps.
 - For a short delivery check, set a window starting a minute from now and
   ending a few minutes later. Set the count above today's posts by one.
 - To check recovery, set a 34-minute window starting two minutes from now

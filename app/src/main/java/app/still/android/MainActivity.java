@@ -61,8 +61,9 @@ public final class MainActivity extends Activity {
         toggle.setTextColor(INK);
         toggle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         toggle.setMinHeight(ui.dp(48));
-        toggle.setOnClickListener(view -> {
-            if (toggle.isChecked()) enable();
+        toggle.setOnCheckedChangeListener((view, checked) -> {
+            if (checked == reminders.enabled()) return; // Programmatic refresh
+            if (checked) enable();
             else reminders.setEnabled(false);
             refresh();
         });
