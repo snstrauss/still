@@ -1,0 +1,11 @@
+<resources>
+    <style name="Still" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#216453</item>
+        <item name="android:windowBackground">#FAF9F3</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorControlActivated">#216453</item>
+    </style>
+    <color name="pine">#17493F</color>
+</resources>

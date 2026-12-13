@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Build a signed debug APK using only the Android SDK and JDK.
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${ANDROID_HOME:?Set ANDROID_HOME to your Android SDK directory}"
+tools="$ANDROID_HOME/build-tools/36.0.0"
+platform="$ANDROID_HOME/platforms/android-36/android.jar"
+src=app/src/main
+mkdir -p out
+work=$(mktemp -d out/build.XXXXXXXX)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work"/{classes,dex,res}
+"$tools/aapt2" compile --dir "$src/res" -o "$work/res"
+"$tools/aapt2" link -o "$work/base.apk" -I "$platform" --manifest "$src/AndroidManifest.xml" \
+  --debug-mode --java "$work" "$work"/res/*.flat
+javac -encoding UTF-8 -source 17 -target 17 -Xlint:-options -classpath "$platform" -d "$work/classes" \
+  "$work/app/still/R.java" "$src"/java/app/still/{,android/}*.java
+jar cf "$work/classes.jar" -C "$work/classes" .
+"$tools/d8" --min-api 35 --lib "$platform" --output "$work/dex" "$work/classes.jar"
+jar uf "$work/base.apk" -C "$work/dex" classes.dex
+"$tools/zipalign" -f 4 "$work/base.apk" "$work/aligned.apk"
+key=${STILL_DEBUG_KEY:-out/debug.keystore}
+if [[ ! -f "$key" ]]; then
+    keytool -genkeypair -keystore "$key" -storepass android -keypass android \
+      -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+      -dname "CN=Android Debug, O=Android, C=US"
+fi
+"$tools/apksigner" sign --ks "$key" --ks-pass pass:android --out out/still.apk "$work/aligned.apk"
+"$tools/apksigner" verify --verbose out/still.apk
+echo "Built out/still.apk"

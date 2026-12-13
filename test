@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p out
+classes=$(mktemp -d out/test.XXXXXXXX)
+trap 'rm -rf "$classes"' EXIT
+javac --release 17 -encoding UTF-8 -d "$classes" app/src/{main,test}/java/app/still/*.java
+for suite in app/src/test/java/app/still/*Test.java; do
+    name=$(basename "$suite" .java)
+    java -ea -cp "$classes" "app.still.$name" "$classes/$name"
+    echo "$name passed"
+done
