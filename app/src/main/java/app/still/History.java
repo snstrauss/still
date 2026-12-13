@@ -18,8 +18,9 @@ public final class History {
         directory = files.resolve("history");
     }
 
-    void record(Post post) {
+    void record(Post post, Schedule schedule) {
         var data = new Properties();
+        schedule.write(data);
         data.setProperty("id", post.id().toString());
         data.setProperty("postedAt", post.postedAt().toString());
         data.setProperty("prompt", post.prompt());
@@ -31,6 +32,11 @@ public final class History {
         return new Post(UUID.fromString(data.getProperty("id")),
                 Instant.parse(data.getProperty("postedAt")), data.getProperty("prompt"),
                 data.containsKey("image") ? UUID.fromString(data.getProperty("image")) : null);
+    }
+
+    public Schedule schedule(UUID id) {
+        var data = LocalData.read(file(id));
+        return data.containsKey("earliest") ? Schedule.read(data) : null;
     }
 
     public List<Post> posts() {

@@ -29,6 +29,8 @@ public final class MainActivity extends Activity {
     private Ui ui;
     private Switch toggle;
     private TextView summary;
+    private ScheduleEditor editor;
+    private TextView schedule;
     private Button permissions;
     private boolean notificationDenied;
 
@@ -63,11 +65,26 @@ public final class MainActivity extends Activity {
         ui.add(settings, toggle, 0);
         summary = ui.text("", 15, MUTED);
         ui.add(settings, summary, 2);
+        editor = new ScheduleEditor(this, ui);
+        schedule = ui.text("", 17, INK);
+        ui.add(settings, schedule, 20);
+        Button edit = new Button(this);
+        edit.setText("Edit schedule");
+        edit.setAllCaps(false);
+        edit.setTextColor(ACCENT);
+        edit.setBackground(ui.rounded(0xffe7f1eb, 18));
+        edit.setOnClickListener(view -> editor.show(reminders.schedule(), changed -> {
+            reminders.saveSchedule(changed);
+            refresh();
+        }));
+        ui.add(settings, edit, 12);
         permissions = new Button(this);
-        permissions.setText("Notification settings");
         permissions.setAllCaps(false);
         permissions.setTextColor(ACCENT);
-        permissions.setOnClickListener(view -> openNotificationSettings());
+        permissions.setOnClickListener(view -> {
+            if (reminders.enabled() && !delivery.alarmsAllowed()) enable();
+            else openNotificationSettings();
+        });
         ui.add(settings, permissions, 12);
         ui.add(page, settings, 18);
     }
@@ -102,19 +119,24 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        reminders = delivery.reminders();
+        reminders.recover();
         refresh();
     }
 
     private void refresh() {
         boolean enabled = reminders.enabled();
         if (delivery.notificationsAllowed()) notificationDenied = false;
-        if (enabled && (!delivery.alarmsAllowed() || !delivery.notificationsAllowed())) {
-            reminders.setEnabled(false);
-            enabled = false;
-        }
+        boolean needsAlarms = enabled && !delivery.alarmsAllowed();
         toggle.setChecked(enabled);
+        schedule.setText(editor.summary(reminders.schedule()));
         summary.setText(enabled ? "A quiet moment to check in." : "Turn on when you’re ready.");
-        if (notificationDenied) summary.setText("Allow notifications to receive reminders.");
+        if (notificationDenied || (enabled && !delivery.notificationsAllowed())) {
+            summary.setText("Allow notifications to receive reminders.");
+        } else if (needsAlarms) {
+            summary.setText("Allow alarms to resume reminders.");
+        }
+        permissions.setText(needsAlarms ? "Restore access" : "Notification settings");
         permissions.setVisibility(enabled || notificationDenied ? Button.VISIBLE : Button.GONE);
     }
 
@@ -133,7 +155,7 @@ public final class MainActivity extends Activity {
                                     Uri.parse("package:" + getPackageName())), ACCESS))
                     .show();
         } else {
-            reminders.setEnabled(true);
+            if (!reminders.enabled()) reminders.setEnabled(true);
             refresh();
         }
     }

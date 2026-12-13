@@ -29,7 +29,6 @@ public class PromptTest {
     }
 
     private Post deliver() {
-        new Reminders(files, clock, phone).setEnabled(true);
         clock.now = phone.alarm;
         new Reminders(files, clock, phone).onAlarm();
         assert phone.visible.postedAt().equals(clock.now);
