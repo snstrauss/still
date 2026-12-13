@@ -14,6 +14,11 @@
 - [x] Verify the one-prompt and multiple-prompt flows from editing through delivery and opening.
 - [ ] Check that the compact notification can show a thumbnail and the expanded notification shows the full image below the text on the Pixel.
 
+### Pixel 10 verification · 2026-12-13
+
+- [x] A new prompt was added.
+- [ ] See the new prompt rotate into a notification and confirm it opens with the same text and image.
+
 [First-version spec](../spec.md)
 
 ## Comments

@@ -58,6 +58,28 @@ Reading a past reminder leaves its open and response records unchanged.
 
 ## Check on the Pixel
 
+### Verified on Pixel 10 · 2026-12-13
+
+- [x] A reminder appeared while the phone was in use, with the notification icon visible.
+- [x] Schedule preferences persisted after closing and reopening the app.
+- [x] Tapping the notification opened the decision screen.
+- [x] Both choices appeared together after a pause that gave the tester time to think.
+- [x] **Keep doing this** closed the reminder.
+- [x] Reminder history reflected the choices.
+- [x] A new prompt was added.
+- [x] **Do something else** showed suggestions.
+- [x] The dopamine menu persisted after closing and reopening the app.
+
+### Still to verify
+
+- [ ] Sound and lock-screen delivery with the app closed, idle and offline.
+- [ ] Five-minute expiration and replacement by a newer reminder.
+- [ ] Switch taps and drags, pause and resume, and same-day count changes.
+- [ ] Recovery after a phone reboot without replaying missed reminders.
+- [ ] New prompt rotation, photo selection, compact and expanded images, and the matching opened prompt.
+
+### How to repeat the checks
+
 Open still and turn on Reminders. Allow notifications and grant **Alarms &
 reminders** access when prompted. Android controls sound, banners and lock
 screen visibility through the Reminders notification channel and device modes.

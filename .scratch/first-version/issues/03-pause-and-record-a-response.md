@@ -12,6 +12,13 @@
 - [x] **Keep doing this** closes the prompt. **Do something else** records the change decision and can finish with the activity unspecified.
 - [x] Verify the delay, both choices, exiting without answering, and protection against duplicate responses through the reminder-open flow and local history.
 
+### Pixel 10 verification · 2026-12-13
+
+- [x] Tapping the notification opened the decision screen.
+- [x] Both choices appeared together after a pause that gave the tester time to think.
+- [x] **Keep doing this** closed the reminder.
+- [x] Reminder history reflected the choices.
+
 [First-version spec](../spec.md)
 
 ## Comments

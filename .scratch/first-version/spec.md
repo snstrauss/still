@@ -102,4 +102,6 @@ If I open the reminder, I see the prompt on its own for about three seconds befo
 
 Implementation complete on `first-version` at `f59c3e9`. All six JVM suites passed with `./test`. The signed debug APK passed `./build` and `zipalign -c 4 out/still.apk`.
 
-Tickets 03 and 05 are resolved. Tickets 01, 02 and 04 await the [Pixel 10 checks](../../README.md#check-on-the-pixel) for delivery while closed, locked, idle and offline, sound and presentation, image framing, expiration, replacement, the reminders switch and recovery. No physical device was available for verification.
+Tickets 03 and 05 are resolved. Tickets 01, 02 and 04 await the [Pixel 10 checks](../../README.md#check-on-the-pixel) for delivery while closed, locked, idle and offline, sound and presentation, image framing, expiration, replacement, the reminders switch and recovery.
+
+2026-12-13 — Ready for first use. The [Pixel 10 results](../../README.md#check-on-the-pixel) confirm the unlocked reminder flow. The pause gave the tester a moment to decide to keep going. UI and UX review is deferred, including [image cropping](../ui-ux/issues/01-crop-prompt-images.md).

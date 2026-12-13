@@ -12,6 +12,11 @@
 - [x] Store the suggestions offered and any activity chosen with the reminder. The response is retained if the user leaves without choosing an activity.
 - [x] Verify the flow through **Do something else** with a mixed, small, and empty menu. Check that one-off activities reach history and are added to the menu only when the user chooses to save them.
 
+### Pixel 10 verification · 2026-12-13
+
+- [x] **Do something else** showed suggestions.
+- [x] The dopamine menu persisted after closing and reopening the app.
+
 [First-version spec](../spec.md)
 
 ## Comments

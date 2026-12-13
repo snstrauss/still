@@ -15,6 +15,10 @@
 - [x] Verify defaults, spacing, pause and resume, and same-day edits through the app’s normal settings flow with controlled time.
 - [ ] Verify the switch with taps and drags on the Pixel. Check recovery after the phone was unavailable.
 
+### Pixel 10 verification · 2026-12-13
+
+- [x] Schedule preferences persisted after closing and reopening the app.
+
 [First-version spec](../spec.md)
 
 ## Comments
