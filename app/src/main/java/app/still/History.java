@@ -33,7 +33,7 @@ public final class History {
     }
 
     public Schedule schedule(UUID id) {
-        var data = LocalData.read(directory.resolve(id + ".properties"));
+        var data = LocalData.read(file(id));
         return data.containsKey("earliest") ? Schedule.read(data) : null;
     }
 

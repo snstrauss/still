@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import java.util.UUID;
 
 public class Reminders {
+    private static final Duration MIN_SPACING = Duration.ofMinutes(15);
     private final Path settings;
     private final History history;
     private final Clock clock;
@@ -65,24 +66,25 @@ public class Reminders {
         Instant after = clock.instant();
         int remaining = schedule.count();
         for (Post post : history.posts()) {
-            if (post.postedAt().atZone(clock.getZone()).toLocalDate().equals(today)) {
-                remaining--;
-                var limit = post.postedAt().plus(Duration.ofMinutes(15));
-                if (after.isBefore(limit)) after = limit;
-            }
+            LocalDate posted = post.postedAt().atZone(clock.getZone()).toLocalDate();
+            if (posted.isAfter(today)) continue;
+            if (posted.equals(today)) remaining--;
+            var limit = post.postedAt().plus(MIN_SPACING);
+            if (after.isBefore(limit)) after = limit;
         }
         var times = schedule.times(today, clock.getZone(), after, remaining);
-        scheduleNext(data, new ArrayDeque<>(times));
+        scheduleNext(data, new ArrayDeque<>(times), after);
     }
 
-    private void scheduleNext(Properties data, Deque<Instant> times) {
+    private void scheduleNext(Properties data, Deque<Instant> times, Instant after) {
         Schedule schedule = Schedule.read(data);
         LocalDate day = LocalDate.now(clock);
         while (times.isEmpty()) {
             day = day.plusDays(1);
-            times.addAll(schedule.times(day, clock.getZone(), clock.instant(), schedule.count()));
+            times.addAll(schedule.times(day, clock.getZone(), after, schedule.count()));
         }
         data.setProperty("zone", clock.getZone().getId());
+        data.setProperty("plannedAt", clock.instant().toString());
         data.setProperty("alarms", times.stream().map(Instant::toString).collect(Collectors.joining(",")));
         LocalData.write(settings, data);
         delivery.schedule(times.getFirst());
@@ -108,13 +110,15 @@ public class Reminders {
         var times = new ArrayDeque<Instant>();
         for (String time : data.getProperty("alarms").split(",")) times.add(Instant.parse(time));
         Instant due = times.getFirst();
-        if (due.atZone(clock.getZone()).toLocalDate().isBefore(LocalDate.now(clock))) {
+        if (now.isBefore(Instant.parse(data.getProperty("plannedAt")))
+                || due.atZone(clock.getZone()).toLocalDate().isBefore(LocalDate.now(clock))) {
             reschedule(data);
             return;
         }
         while (!times.isEmpty() && !times.getFirst().isAfter(now)) times.removeFirst();
-        scheduleNext(data, times);
-        if (!fromAlarm || now.isBefore(due) || now.isAfter(due.plusSeconds(60))) return;
+        boolean onTime = fromAlarm && !now.isBefore(due) && !now.isAfter(due.plusSeconds(60));
+        scheduleNext(data, times, onTime ? now.plus(MIN_SPACING) : now);
+        if (!onTime) return;
         var schedule = Schedule.read(data);
         var local = now.atZone(clock.getZone()).toLocalTime();
         if (local.isBefore(schedule.earliest()) || local.isAfter(schedule.latest())) return;

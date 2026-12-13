@@ -32,6 +32,8 @@ public class ScheduleTest {
         new ScheduleTest(root.resolve("zoneChange")).zoneChange();
         new ScheduleTest(root.resolve("windowEnd")).windowEnd();
         new ScheduleTest(root.resolve("missingHour")).missingHour();
+        new ScheduleTest(root.resolve("clockCorrection")).clockCorrection();
+        new ScheduleTest(root.resolve("spacingAtMidnight")).spacingAtMidnight();
     }
 
     private void defaults() {
@@ -195,5 +197,22 @@ public class ScheduleTest {
         app.setEnabled(true);
         assert !phone.alarm.isBefore(Instant.parse("2026-03-09T06:15:00Z"));
         assert !phone.alarm.isAfter(Instant.parse("2026-03-09T06:45:00Z"));
+    }
+
+    private void clockCorrection() {
+        var corrected = Instant.parse("2026-08-10T06:00:00Z");
+        at(corrected.plus(Duration.ofDays(3))).setEnabled(true);
+        at(corrected).recover();
+        assert !phone.alarm.isBefore(Instant.parse("2026-08-10T07:00:00Z"));
+        assert !phone.alarm.isAfter(Instant.parse("2026-08-10T19:00:00Z"));
+    }
+
+    private void spacingAtMidnight() {
+        var app = at(Instant.parse("2026-08-10T21:58:00Z"));
+        app.saveSchedule(new Schedule(LocalTime.MIDNIGHT, LocalTime.of(23, 59), 100));
+        app.setEnabled(true);
+        Instant due = phone.alarm;
+        at(due).onAlarm();
+        assert Duration.between(due, phone.alarm).toMinutes() >= 15;
     }
 }
