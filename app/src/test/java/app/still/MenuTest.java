@@ -39,11 +39,11 @@ public class MenuTest {
         app.setEnabled(true);
         clock.now = phone.alarm;
         app.onAlarm();
-        UUID id = phone.visible.id();
+        UUID id = phone.visible().id();
         Reminder reminder = app.open(id);
         clock.now = clock.now.plusSeconds(3);
         assert reminder.respond(Response.CHANGE);
-        assert phone.visible == null;
+        assert phone.visible() == null;
         return id;
     }
 

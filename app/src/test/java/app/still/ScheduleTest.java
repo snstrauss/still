@@ -67,10 +67,10 @@ public class ScheduleTest {
                 Instant due = phone.alarm;
                 assert !due.isBefore(start) && !due.isAfter(start.plus(Duration.ofHours(12)));
                 at(due).onAlarm();
-                assert phone.visible.postedAt().equals(due);
+                assert phone.visible().postedAt().equals(due);
                 assert Duration.between(due, phone.alarm).toMinutes() >= 15;
             }
-            assert Duration.between(first, phone.visible.postedAt()).toHours() >= 4;
+            assert Duration.between(first, phone.visible().postedAt()).toHours() >= 4;
             start = start.plus(Duration.ofDays(1));
         }
         assert firstTimes.size() > 1;
@@ -123,14 +123,14 @@ public class ScheduleTest {
         app.setEnabled(true);
         var first = phone.alarm;
         at(first).onAlarm();
-        Post shown = phone.visible;
+        Post shown = phone.visible();
         var changed = new Schedule(LocalTime.of(15, 0), LocalTime.of(17, 0), 2);
         at(first).saveSchedule(changed);
         at(phone.alarm).onAlarm();
         History history = new History(files);
-        assert !phone.visible.equals(shown);
+        assert !phone.visible().equals(shown);
         assert history.schedule(shown.id()).equals(initial);
-        assert history.schedule(phone.visible.id()).equals(changed);
+        assert history.schedule(phone.visible().id()).equals(changed);
     }
 
     private void lateDelivery() {
@@ -138,7 +138,7 @@ public class ScheduleTest {
         at(now).setEnabled(true);
         var late = phone.alarm.plus(Duration.ofMinutes(10));
         at(late).onAlarm();
-        assert phone.visible == null;
+        assert phone.visible() == null;
         int delivered = 0;
         while (phone.alarm.isBefore(Instant.parse("2026-08-10T22:00:00Z"))) {
             assert phone.alarm.isAfter(late);
@@ -159,14 +159,14 @@ public class ScheduleTest {
         phone.alarm = null;
         at(planned.plusSeconds(1)).recover();
         assert phone.alarm.isAfter(planned);
-        assert phone.visible == null;
+        assert phone.visible() == null;
         assert new History(files).posts().isEmpty();
 
         phone.alarm = null;
         at(morning.plus(Duration.ofDays(3))).recover();
         assert !phone.alarm.isBefore(Instant.parse("2026-08-13T07:00:00Z"));
         assert !phone.alarm.isAfter(Instant.parse("2026-08-13T19:00:00Z"));
-        assert phone.visible == null;
+        assert phone.visible() == null;
     }
 
     private void zoneChange() {
@@ -192,12 +192,12 @@ public class ScheduleTest {
             firstTimes.add(Duration.between(start, phone.alarm));
             var first = phone.alarm.plusSeconds(60);
             at(first).onAlarm();
-            assert phone.visible.postedAt().equals(first);
+            assert phone.visible().postedAt().equals(first);
             assert Duration.between(first, phone.alarm).toMinutes() >= 15;
             var second = phone.alarm.plusSeconds(60);
             assert !second.isAfter(start.plusSeconds(32 * 60));
             at(second).onAlarm();
-            assert phone.visible.postedAt().equals(second);
+            assert phone.visible().postedAt().equals(second);
             start = start.plus(Duration.ofDays(1));
             assert !phone.alarm.isBefore(start);
         }
@@ -209,7 +209,7 @@ public class ScheduleTest {
         app.saveSchedule(new Schedule(LocalTime.of(9, 0), LocalTime.of(9, 0, 1), 1));
         app.setEnabled(true);
         at(Instant.parse("2026-08-10T07:00:02Z")).onAlarm();
-        assert phone.visible == null;
+        assert phone.visible() == null;
     }
 
     private void missingHour() {

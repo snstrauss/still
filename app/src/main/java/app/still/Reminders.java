@@ -3,7 +3,6 @@ package app.still;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -127,7 +126,7 @@ public class Reminders {
         int index = prompts.nextIndex(available);
         Prompt prompt = available.get(index);
         Post post = new Post(UUID.randomUUID(), now, prompt.text(), prompt.image());
-        if (delivery.post(post, Duration.ofMinutes(5))) {
+        if (delivery.post(Delivery.REMINDER_SLOT, post, Delivery.EXPIRY)) {
             history.record(post, schedule);
             prompts.posted(index, prompt);
         }

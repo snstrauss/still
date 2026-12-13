@@ -32,7 +32,7 @@ public final class Reminder {
         if (pauseMillis() > 0) return false;
         var suggestions = choice == Response.CHANGE ? menu.suggest() : List.<Menu.Item>of();
         if (!history.answer(post.id(), choice, clock.instant(), suggestions)) return false;
-        delivery.clear(post.id());
+        delivery.clear(Delivery.REMINDER_SLOT, post.id());
         return true;
     }
 }

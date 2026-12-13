@@ -71,6 +71,14 @@ screen visibility through the Reminders notification channel and device modes.
   and let it go idle. Check delivery, sound and lock screen presentation.
   Force stop in Android settings cancels alarms and is a separate case.
 - Leave a notification untouched for five minutes and check that it disappears.
+- A normal five-minute notification expires before the next reminder can
+  arrive (at least 15 minutes apart). To check replacement, temporarily
+  change `Delivery.EXPIRY` to 30 minutes in a local test build. Install it
+  with the same signing key. Use two distinct prompts and an 18-minute
+  window starting a minute from now. Set the count to two above today's
+  posts. Leave the first notification untouched. When the second arrives,
+  verify that just one remains and tapping it opens the second prompt.
+  Restore the five-minute timeout, rebuild and reinstall after the check.
 - Tap a reminder. Check that its prompt appears immediately, then both
   choices appear together after about three seconds. Try Back or Close
   before answering. Reopen it and check that either choice clears the

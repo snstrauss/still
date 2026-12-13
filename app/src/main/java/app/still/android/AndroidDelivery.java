@@ -21,7 +21,6 @@ import java.util.UUID;
 
 final class AndroidDelivery implements Delivery {
     static final String CHANNEL = "reminders";
-    private static final int NOTIFICATION = 1;
 
     private final Context context;
     private final NotificationManager notifications;
@@ -74,16 +73,16 @@ final class AndroidDelivery implements Delivery {
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
     }
 
-    @Override public void clear(UUID id) {
+    @Override public void clear(int slot, UUID id) {
         // A newer post may already be using the same notification slot.
         for (var active : notifications.getActiveNotifications()) {
-            if (active.getId() == NOTIFICATION && open(id).equals(active.getNotification().contentIntent)) {
-                notifications.cancel(NOTIFICATION);
+            if (active.getId() == slot && open(id).equals(active.getNotification().contentIntent)) {
+                notifications.cancel(slot);
             }
         }
     }
 
-    @Override public boolean post(Post reminder, Duration timeout) {
+    @Override public boolean post(int slot, Post reminder, Duration timeout) {
         if (!notificationsAllowed()) return false;
         var builder = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.sun)
@@ -99,7 +98,7 @@ final class AndroidDelivery implements Delivery {
                             .bigPicture(PromptImages.expanded(image))
                             .bigLargeIcon((Bitmap) null));
         }
-        notifications.notify(NOTIFICATION, builder.build());
+        notifications.notify(slot, builder.build());
         return true;
     }
 }

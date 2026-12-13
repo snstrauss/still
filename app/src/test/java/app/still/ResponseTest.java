@@ -27,7 +27,7 @@ public class ResponseTest {
         app.setEnabled(true);
         clock.now = phone.alarm;
         app.onAlarm();
-        id = phone.visible.id();
+        id = phone.visible().id();
         clock.now = clock.now.plusSeconds(15);
     }
 
@@ -48,7 +48,7 @@ public class ResponseTest {
         assert !reminder.respond(Response.KEEP);
         assert !reminder.respond(Response.CHANGE);
         assert new History(files).response(id) == null;
-        assert phone.visible != null;
+        assert phone.visible() != null;
         clock.now = clock.now.plusMillis(1);
         assert reminder.pauseMillis() == 0;
     }
@@ -60,7 +60,7 @@ public class ResponseTest {
         History history = new History(files);
         assert history.response(id) == choice;
         assert history.respondedAt(id).equals(clock.now);
-        assert phone.visible == null;
+        assert phone.visible() == null;
     }
 
     private void firstAnswerStands() {
@@ -82,7 +82,7 @@ public class ResponseTest {
 
     private void openAndLeave() {
         Reminder reminder = app.open(id);
-        assert reminder.post().equals(phone.visible);
+        assert reminder.post().equals(phone.visible());
         History history = new History(files);
         assert history.openedAt(id).equals(clock.now);
         assert history.response(id) == null;
