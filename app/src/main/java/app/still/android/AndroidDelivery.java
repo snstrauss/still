@@ -8,7 +8,6 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.media.ThumbnailUtils;
 
 import app.still.Delivery;
 import app.still.Post;
@@ -95,7 +94,7 @@ final class AndroidDelivery implements Delivery {
                 .setTimeoutAfter(timeout.toMillis());
         Bitmap image = PromptImages.load(context, reminder.image());
         if (image != null) {
-            builder.setLargeIcon(ThumbnailUtils.extractThumbnail(image, 160, 160))
+            builder.setLargeIcon(PromptImages.thumbnail(image))
                     .setStyle(new Notification.BigPictureStyle()
                             .bigPicture(PromptImages.expanded(image))
                             .bigLargeIcon((Bitmap) null));

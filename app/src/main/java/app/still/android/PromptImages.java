@@ -49,6 +49,14 @@ final class PromptImages {
         }
     }
 
+    static Bitmap thumbnail(Bitmap photo) {
+        int side = Math.min(photo.getWidth(), photo.getHeight());
+        int left = (photo.getWidth() - side) / 2;
+        int top = (photo.getHeight() - side) / 2;
+        Bitmap square = Bitmap.createBitmap(photo, left, top, side, side);
+        return Bitmap.createScaledBitmap(square, 160, 160, true);
+    }
+
     // Android's expanded picture template center-crops. Leave room around the
     // whole image, especially for portraits, as the available height varies.
     static Bitmap expanded(Bitmap photo) {

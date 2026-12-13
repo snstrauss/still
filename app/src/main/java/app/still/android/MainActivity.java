@@ -16,7 +16,8 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import app.still.R;
+import app.still.Prompt;
+import app.still.Prompts;
 import app.still.Reminders;
 
 import static app.still.android.Ui.*;
@@ -28,6 +29,9 @@ public final class MainActivity extends Activity {
     private Reminders reminders;
     private Ui ui;
     private Switch toggle;
+    private TextView preview;
+    private ImageView photo;
+    private Button editPrompts;
     private TextView summary;
     private ScheduleEditor editor;
     private TextView schedule;
@@ -98,17 +102,18 @@ public final class MainActivity extends Activity {
         label.setLetterSpacing(0.16f);
         label.setGravity(Gravity.CENTER);
         ui.add(card, label, 32);
-        TextView prompt = ui.text(reminders.prompt(), 29, INK);
-        prompt.setTypeface(Typeface.SERIF);
-        prompt.setGravity(Gravity.CENTER);
-        prompt.setPadding(ui.dp(22), 0, ui.dp(22), 0);
-        prompt.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
-        ui.add(card, prompt, 16);
-        ImageView lake = new ImageView(this);
-        lake.setImageResource(R.drawable.lake);
-        lake.setAdjustViewBounds(true);
-        lake.setScaleType(ImageView.ScaleType.FIT_XY);
-        ui.add(card, lake, 0);
+        preview = ui.text("", 29, INK);
+        preview.setTypeface(Typeface.SERIF);
+        preview.setGravity(Gravity.CENTER);
+        preview.setPadding(ui.dp(22), 0, ui.dp(22), 0);
+        preview.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED);
+        ui.add(card, preview, 16);
+        editPrompts = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        editPrompts.setAllCaps(false);
+        editPrompts.setTextColor(ACCENT);
+        ui.add(card, editPrompts, 8);
+        photo = new ImageView(this);
+        ui.add(card, photo, 0);
         return card;
     }
 
@@ -121,6 +126,19 @@ public final class MainActivity extends Activity {
         super.onResume();
         reminders = delivery.reminders();
         reminders.recover();
+        var prompts = new Prompts(getFilesDir().toPath()).all();
+        preview.setText(prompts.get(0).text());
+        PromptImages.show(photo, prompts.get(0).image(), ui);
+        editPrompts.setText(prompts.size() == 1 ? "Edit prompts" : "Edit prompts (" + prompts.size() + ")");
+        editPrompts.setOnClickListener(view -> new AlertDialog.Builder(this)
+                .setTitle("Edit prompts")
+                .setItems(prompts.stream().map(Prompt::text).toArray(String[]::new),
+                        (dialog, index) -> startActivity(new Intent(this, PromptActivity.class)
+                                .putExtra("index", index)))
+                .setPositiveButton("Add prompt", (dialog, which) ->
+                        startActivity(new Intent(this, PromptActivity.class)))
+                .setNegativeButton("Cancel", null)
+                .show());
         refresh();
     }
 

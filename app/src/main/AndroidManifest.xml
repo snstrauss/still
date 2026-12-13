@@ -13,6 +13,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".android.PromptActivity" android:exported="false" />
         <activity android:name=".android.ReminderActivity" android:exported="false"
             android:taskAffinity="" android:excludeFromRecents="true" />
         <receiver android:name=".android.AlarmReceiver" android:exported="false" />
