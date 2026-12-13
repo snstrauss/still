@@ -24,6 +24,11 @@ public class Reminders {
         this.delivery = delivery;
     }
 
+    public Reminder open(UUID id) {
+        Post post = history.open(id, clock.instant());
+        return post == null ? null : new Reminder(post, clock, history, delivery);
+    }
+
     public boolean enabled() {
         return Boolean.parseBoolean(LocalData.read(settings).getProperty("enabled"));
     }

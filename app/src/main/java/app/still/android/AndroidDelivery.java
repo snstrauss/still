@@ -16,6 +16,7 @@ import app.still.Reminders;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.UUID;
 
 final class AndroidDelivery implements Delivery {
     static final String CHANNEL = "reminders";
@@ -59,6 +60,22 @@ final class AndroidDelivery implements Delivery {
         alarms.cancel(alarm());
     }
 
+    private PendingIntent open(UUID id) {
+        Intent intent = new Intent(context, ReminderActivity.class)
+                .setAction(id.toString())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    @Override public void clear(UUID id) {
+        // A newer post may already be using the same notification slot.
+        for (var active : notifications.getActiveNotifications()) {
+            if (active.getId() == NOTIFICATION && open(id).equals(active.getNotification().contentIntent)) {
+                notifications.cancel(NOTIFICATION);
+            }
+        }
+    }
+
     @Override public boolean post(Post reminder, Duration timeout) {
         if (!notificationsAllowed()) return false;
         Notification notification = new Notification.Builder(context, CHANNEL)
@@ -66,6 +83,7 @@ final class AndroidDelivery implements Delivery {
                 .setColor(context.getColor(R.color.pine))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentTitle(reminder.prompt())
+                .setContentIntent(open(reminder.id()))
                 .setTimeoutAfter(timeout.toMillis())
                 .build();
         notifications.notify(NOTIFICATION, notification);

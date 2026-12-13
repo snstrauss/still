@@ -24,11 +24,10 @@ public final class History {
         data.setProperty("id", post.id().toString());
         data.setProperty("postedAt", post.postedAt().toString());
         data.setProperty("prompt", post.prompt());
-        LocalData.write(directory.resolve(post.id() + ".properties"), data);
+        LocalData.write(file(post.id()), data);
     }
 
-    private Post read(Path file) {
-        var data = LocalData.read(file);
+    private Post read(Properties data) {
         return new Post(UUID.fromString(data.getProperty("id")),
                 Instant.parse(data.getProperty("postedAt")), data.getProperty("prompt"));
     }
@@ -42,11 +41,52 @@ public final class History {
         var posts = new ArrayList<Post>();
         if (!Files.exists(directory)) return posts;
         try (var files = Files.newDirectoryStream(directory, "*.properties")) {
-            for (Path file : files) posts.add(read(file));
+            for (Path file : files) posts.add(read(LocalData.read(file)));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
         posts.sort(Comparator.comparing(Post::postedAt));
         return posts;
+    }
+
+    private Path file(UUID id) {
+        return directory.resolve(id + ".properties");
+    }
+
+    Post open(UUID id, Instant now) {
+        var data = LocalData.read(file(id));
+        if (data.isEmpty() || data.containsKey("response")) return null;
+        if (!data.containsKey("openedAt")) {
+            data.setProperty("openedAt", now.toString());
+            LocalData.write(file(id), data);
+        }
+        return read(data);
+    }
+
+    boolean answer(UUID id, Response choice, Instant now) {
+        var data = LocalData.read(file(id));
+        if (data.containsKey("response")) return false;
+        data.setProperty("response", choice.name());
+        data.setProperty("respondedAt", now.toString());
+        LocalData.write(file(id), data);
+        return true;
+    }
+
+    private Instant time(UUID id, String key) {
+        String value = LocalData.read(file(id)).getProperty(key);
+        return value == null ? null : Instant.parse(value);
+    }
+
+    public Instant openedAt(UUID id) {
+        return time(id, "openedAt");
+    }
+
+    public Response response(UUID id) {
+        String value = LocalData.read(file(id)).getProperty("response");
+        return value == null ? null : Response.valueOf(value);
+    }
+
+    public Instant respondedAt(UUID id) {
+        return time(id, "respondedAt");
     }
 }
