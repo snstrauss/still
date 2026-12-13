@@ -1,6 +1,6 @@
 # still first version
 
-Status: ready-for-agent
+Status: ready-for-human
 
 ## Problem Statement
 
@@ -97,3 +97,9 @@ If I open the reminder, I see the prompt on its own for about three seconds befo
 
 - The three-second pause is the first design to try. Its success is whether it helps the user notice what they are doing and choose deliberately, including when the choice is to continue.
 - Use the [glossary](../../GLOSSARY.md) for product terminology.
+
+## Comments
+
+Implementation complete on `first-version` at `f59c3e9`. All six JVM suites passed with `./test`. The signed debug APK passed `./build` and `zipalign -c 4 out/still.apk`.
+
+Tickets 03 and 05 are resolved. Tickets 01, 02 and 04 await the [Pixel 10 checks](../../README.md#check-on-the-pixel) for delivery while closed, locked, idle and offline, sound and presentation, image framing, expiration, replacement, the reminders switch and recovery. No physical device was available for verification.
