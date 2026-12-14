@@ -57,7 +57,7 @@ If I open the reminder, I see the prompt on its own for about three seconds befo
 
 ### Setup and scheduling
 
-- Build a native Android app for a single user, with the Pixel 10 as the first device. Schedule reminders on the device and keep settings, prompts, menu activities, and history locally. See the [native Android decision](../../docs/adr/0001-native-android.md).
+- Build a native Android app for a single user, with the Pixel 10 as the first device. Schedule reminders on the device and keep settings, prompts, menu activities, and history locally. See the [native Android decision](../docs/adr/0001-native-android.md).
 - Start with reminders switched off, a daily reminder count of three, a window of 9 a.m. to 9 p.m., and one editable prompt reading “Do I still want to be doing this?”
 - Use one daily reminder window in local time. The daily reminder count is a target. Generate varied times across the window and keep reasonable spacing between reminders. Spacing is the app’s responsibility and has no user-facing controls.
 - When settings change or reminders resume, apply the current settings to future reminders in the remaining window. Count reminders already posted that day toward the current daily reminder count. If three have already posted and the count is lowered to two, the next reminders are on the following day. Skip missed moments and favor spacing and the allowed window if fewer reminders can fit.
@@ -96,4 +96,4 @@ If I open the reminder, I see the prompt on its own for about three seconds befo
 ## Further Notes
 
 - The three-second pause is the first design to try. Its success is whether it helps the user notice what they are doing and choose deliberately, including when the choice is to continue.
-- Use the [glossary](../../GLOSSARY.md) for product terminology.
+- Use the [glossary](../GLOSSARY.md) for product terminology.
