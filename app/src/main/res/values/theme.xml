@@ -1,4 +1,5 @@
 <resources>
+    <color name="launcher_violet">#5522A0</color>
     <color name="pine">#184E43</color>
     <style name="Still" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">@color/pine</item>
