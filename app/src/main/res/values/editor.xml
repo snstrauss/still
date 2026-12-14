@@ -1,0 +1,8 @@
+<resources>
+    <item name="entry" type="id"/>
+    <item name="save_to_menu" type="id"/>
+    <item name="snack" type="id"/>
+    <item name="main_course" type="id"/>
+    <item name="dessert" type="id"/>
+    <string name="save_to_menu">Save to dopamine menu</string>
+</resources>
